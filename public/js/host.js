@@ -27,12 +27,72 @@ if (!roomCode) {
     // Формируем ссылку для QR-кода (на player.html с параметром code)
     const playerUrl = `${window.location.origin}/player.html?code=${roomCode}`;
     
-    // Генерируем QR-код
-    qrDiv.innerHTML = ''; // Очищаем перед генерацией
-    new QRCode(qrDiv, {
-        text: playerUrl,
-        width: 320,
-        height: 320
+    // Функция для генерации QR-кода с правильным размером (только для мобильных)
+    function generateQRCode() {
+        const qrCard = document.querySelector('.qr-card');
+        if (!qrCard || !qrDiv) return;
+        
+        // Проверяем, мобильное ли это устройство
+        const isMobile = window.innerWidth <= 1023;
+        
+        if (isMobile) {
+            // Для мобильных: вычисляем размер динамически
+            const cardRect = qrCard.getBoundingClientRect();
+            const computedStyle = window.getComputedStyle(qrCard);
+            const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
+            const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
+            const paddingLeft = parseFloat(computedStyle.paddingLeft) || 0;
+            const paddingRight = parseFloat(computedStyle.paddingRight) || 0;
+            
+            const availableWidth = cardRect.width - paddingLeft - paddingRight;
+            const availableHeight = cardRect.height - paddingTop - paddingBottom;
+            
+            // Вычисляем размер QR-кода (минимум из ширины и высоты)
+            const qrSize = Math.min(availableWidth, availableHeight);
+            
+            // Минимальный размер для читаемости QR-кода
+            const minSize = 200;
+            const finalSize = Math.max(qrSize, minSize);
+            
+            // Очищаем перед генерацией
+            qrDiv.innerHTML = '';
+            
+            // Генерируем QR-код с вычисленным размером
+            new QRCode(qrDiv, {
+                text: playerUrl,
+                width: finalSize,
+                height: finalSize
+            });
+        } else {
+            // Для desktop: используем стандартный размер (как было раньше)
+            qrDiv.innerHTML = '';
+            new QRCode(qrDiv, {
+                text: playerUrl,
+                width: 320,
+                height: 320
+            });
+        }
+    }
+    
+    // Генерируем QR-код после загрузки DOM
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(generateQRCode, 100);
+        });
+    } else {
+        setTimeout(generateQRCode, 100);
+    }
+    
+    // Пересоздаем QR-код при изменении размера окна (только для мобильных устройств)
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        // Пересоздаем только на мобильных устройствах
+        if (window.innerWidth <= 1023) {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                generateQRCode();
+            }, 250);
+        }
     });
     
     // Устанавливаем текстовую ссылку

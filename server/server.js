@@ -105,7 +105,7 @@ io.on('connection', (socket) => {
 
     // Устанавливаем победителя и блокируем комнату
     room.lastWinnerName = name;
-    room.lockedUntil = Date.now() + 3000;
+    room.lockedUntil = Date.now() + 5000;
 
     console.log(`Winner: ${name} (${socket.id}) in room ${roomCode}`);
 
@@ -117,7 +117,7 @@ io.on('connection', (socket) => {
       room.lockedUntil = 0;
       sendRoomUpdate(roomCode);
       console.log(`Room ${roomCode} unlocked`);
-    }, 3000);
+    }, 5000);
   });
 
   // Отключение
